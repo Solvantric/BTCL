@@ -1,84 +1,75 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock, EnvelopeSimple, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
-import { MALL, MARKET_CATEGORIES } from "@/lib/catalog";
+import { FacebookLogo, InstagramLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
+import { MALL } from "@/lib/catalog";
+import { HOLIDAY_LABEL, HOURS_LABEL } from "@/lib/hours";
+import { AisleLine } from "../motion";
 import { Logo } from "./Logo";
+import { Placeholder } from "./kit";
+
+const COLUMNS = [
+  {
+    title: "Explore",
+    links: [
+      ["/directory", "Directory"],
+      ["/marketplace", "Marketplace"],
+      ["/offers", "Offers"],
+    ],
+  },
+  {
+    title: "Visit",
+    links: [
+      ["/visit", "Plan your visit"],
+      ["/about", "About"],
+      ["/contact", "Contact"],
+    ],
+  },
+  {
+    title: "For business",
+    links: [
+      ["/rent", "Rent a space"],
+      ["/sign-in", "Shop owner sign in"],
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-bg-deep text-white/70">
-      <div className="pointer-events-none absolute -bottom-10 left-0 right-0 select-none text-center font-display text-[18vw] font-bold uppercase leading-none text-white/[0.03]">
-        Bashundhara
-      </div>
-      <div className="container-site relative grid gap-12 py-20 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
-        <div>
-          <Logo light />
-          <p className="mt-6 max-w-sm text-[14.5px] leading-relaxed">
-            Dhaka&apos;s landmark shopping destination on Panthapath — fashion, jewellery, tech, food and entertainment across five levels, now online.
+    <footer className="bg-bg-soft text-ink-body">
+      <AisleLine className="-translate-y-1/2" />
+      <div className="container-site grid gap-10 py-14 sm:grid-cols-3 lg:grid-cols-[1.8fr_1fr_1fr_1fr] lg:py-16">
+        <div className="sm:col-span-3 lg:col-span-1">
+          <Logo />
+          <address className="mt-6 max-w-xs text-[15px] not-italic">{MALL.address}</address>
+          <p className="mt-2 text-[15px]">
+            {HOURS_LABEL}, closed {HOLIDAY_LABEL}
           </p>
-          <div className="mt-6 flex gap-2">
-            {["Facebook", "Instagram", "YouTube"].map((s) => (
-              <span key={s} className="rounded-full border border-white/15 px-3 py-1.5 text-[12px] transition hover:border-accent hover:text-white">
-                {s}
-              </span>
-            ))}
-          </div>
         </div>
-        <div>
-          <p className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">Explore</p>
-          <ul className="space-y-3 text-[14.5px]">
-            {[
-              ["/directory", "Floor map & directory"],
-              ["/marketplace", "Online marketplace"],
-              ["/offers", "Offers & deals"],
-              ["/rent", "Rent a space"],
-              ["/visit", "Plan your visit"],
-              ["/sign-in", "Shop owner login"],
-            ].map(([h, l]) => (
-              <li key={h}>
-                <Link href={h} className="underline-grow hover:text-white">
-                  {l}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">Shop by category</p>
-          <ul className="space-y-3 text-[14.5px]">
-            {MARKET_CATEGORIES.slice(0, 7).map((c) => (
-              <li key={c.key}>
-                <Link href={`/marketplace?cat=${c.key}`} className="underline-grow hover:text-white">
-                  {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-5 text-[12px] font-bold uppercase tracking-[0.2em] text-white">Visit us</p>
-          <ul className="space-y-4 text-[14.5px]">
-            <li className="flex gap-3">
-              <MapPin size={18} className="mt-0.5 shrink-0 text-accent" /> {MALL.address}
-            </li>
-            <li className="flex gap-3">
-              <Clock size={18} className="mt-0.5 shrink-0 text-accent" /> 10 AM – 9 PM daily · Closed Tuesday
-            </li>
-            <li className="flex gap-3">
-              <Phone size={18} className="mt-0.5 shrink-0 text-accent" /> {MALL.phone}
-            </li>
-            <li className="flex gap-3">
-              <EnvelopeSimple size={18} className="mt-0.5 shrink-0 text-accent" /> {MALL.email}
-            </li>
-          </ul>
-          <a href={MALL.mapsUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-white hover:text-accent">
-            Get directions <ArrowUpRight size={14} />
-          </a>
-        </div>
+        {COLUMNS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <p className="font-display text-[15px] font-semibold uppercase text-ink">{c.title}</p>
+            <ul className="mt-2">
+              {c.links.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="aisle-host relative inline-flex min-h-11 items-center text-[15px] transition-colors hover:text-ink">
+                    {label}
+                    <span className="aisle-rule !bottom-1" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className="relative border-t border-white/10">
-        <div className="container-site flex flex-col items-center justify-between gap-2 py-6 text-[12.5px] sm:flex-row">
-          <span>© 2026 Bashundhara City Development Ltd. Prototype — demo data only.</span>
-          <span>Built by Solvantric</span>
+      <div className="border-t border-line">
+        <div className="container-site flex flex-col gap-4 py-5 text-[13px] text-ink-muted md:flex-row md:items-center md:justify-between">
+          <p>© 2026 Bashundhara City Development Ltd. Prototype with demo data. Built by Solvantric.</p>
+          {/* TODO: turn these into links once the official social profile URLs are supplied */}
+          <p className="flex items-center gap-3">
+            <FacebookLogo size={20} aria-hidden />
+            <InstagramLogo size={20} aria-hidden />
+            <YoutubeLogo size={20} aria-hidden />
+            <Placeholder>social links</Placeholder>
+          </p>
         </div>
       </div>
     </footer>

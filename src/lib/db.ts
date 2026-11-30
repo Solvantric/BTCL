@@ -8,7 +8,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import { nanoid } from "nanoid";
-import type { BaseRecord, Bill, Enquiry, Order, Product, Review, Role, Shop, Unit } from "./types";
+import type { BaseRecord, Bill, ContactMessage, Enquiry, Order, Product, Review, Role, Shop, Unit } from "./types";
 import { seed } from "./seed";
 
 export const STORAGE_PREFIX = "btcl-v1";
@@ -112,6 +112,7 @@ export const db = {
   bills: createRepository<Bill>("bills", () => seed().bills),
   enquiries: createRepository<Enquiry>("enquiries", () => seed().enquiries),
   reviews: createRepository<Review>("reviews", () => seed().reviews),
+  messages: createRepository<ContactMessage>("messages", () => []),
 };
 
 /* ─── Session (demo sign-in) ─────────────────────────────────────────────── */

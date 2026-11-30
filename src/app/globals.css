@@ -237,18 +237,6 @@ body {
   .card-hover:hover { box-shadow: var(--shadow-card); transform: translateY(-4px); }
   .card-hover:hover::before { transform: scaleX(1); }
 
-  .frame-corners { position: relative; }
-  .frame-corners::before, .frame-corners::after {
-    content: "";
-    position: absolute;
-    width: clamp(4rem, 10vw, 8rem);
-    height: 3.25rem;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .frame-corners::before { top: -12px; left: -12px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
-  .frame-corners::after { bottom: -12px; right: -12px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
-
   .icon-chip {
     display: inline-flex; align-items: center; justify-content: center;
     width: 48px; height: 48px;
@@ -305,6 +293,61 @@ body {
   .pill-info { background: var(--info-bg); color: var(--info-ink); }
   .pill-mute { background: var(--mute-bg); color: var(--ink-muted); }
   .pill-brand { background: var(--bg-tint); color: var(--accent-text); }
+
+  /* ─── Public site (redesign) — new classes only, shared ones above stay as they are ─── */
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 24px;
+    border: 1px solid transparent; border-radius: var(--radius-btn);
+    font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cta:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cta-primary { @apply bg-brand-600 text-on-accent; }
+  .cta-primary:not(:disabled):hover { background: var(--accent-deep); }
+  .cta-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  .cta-secondary:not(:disabled):hover { border-color: var(--accent); color: var(--accent-text); }
+
+  .site-card {
+    position: relative;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* the shadow fades in on its own layer, so only opacity animates */
+  .site-card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: var(--shadow-card); opacity: 0; transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-card:is(a):hover { transform: translateY(-4px); }
+  .site-card:is(a):hover::after { opacity: 1; }
+  .site-zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .site-card:hover .site-zoom { transform: scale(1.05); }
+
+  /* Aisle line: 2px rule with a square end-cap. Drawn on hover / when active. */
+  .aisle-rule { position: absolute; inset-inline: 0; bottom: 0; height: 6px; pointer-events: none; }
+  .aisle-rule::before {
+    content: ""; position: absolute; inset-inline: 0 3px; top: 2px; height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .aisle-rule::after {
+    content: ""; position: absolute; inset-inline-end: 0; top: 0; width: 6px; height: 6px; background: var(--accent);
+    opacity: 0; transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.aisle-host:hover, .aisle-host:focus-visible, .aisle-host[data-active="true"]) .aisle-rule::before { transform: scaleX(1); }
+  :is(.aisle-host:hover, .aisle-host:focus-visible, .aisle-host[data-active="true"]) .aisle-rule::after { opacity: 1; transition-delay: 0.15s; }
+
+  .level-tag {
+    display: inline-grid; place-items: center; height: 22px; padding: 0 6px; flex-shrink: 0;
+    border: 1px solid var(--line);
+    font-family: var(--font-display); font-size: 12px; font-weight: 600; line-height: 1; color: var(--ink-body);
+  }
+  .placeholder-tag {
+    display: inline; padding: 1px 6px;
+    border: 1px dashed var(--accent-text); background: var(--bg-tint); color: var(--accent-text);
+    font-size: 0.875em; font-weight: 500; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
 }
 
 /* ─── Layout helpers ─────────────────────────────────────────────────────── */
@@ -321,25 +364,18 @@ body {
 }
 .underline-grow:hover::after, .underline-grow[data-active="true"]::after { width: 100%; }
 
-#scroll-progress {
-  position: fixed; top: 0; left: 0; height: 2px; width: 100%;
-  background: var(--accent); z-index: 9999; pointer-events: none;
-  transform-origin: 0 50%; transform: scaleX(0);
-}
-
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; border-radius: 2px; }
 ::selection { background-color: color-mix(in srgb, var(--accent) 20%, transparent); }
-
-/* Marquee */
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee-track { animation: marquee 40s linear infinite; }
-.marquee-pause:hover .marquee-track { animation-play-state: paused; }
 
 /* Floor map */
 @keyframes pulse-ring { 0% { r: 7; opacity: .7 } 100% { r: 22; opacity: 0 } }
 .you-are-here-ring { animation: pulse-ring 1.8s ease-out infinite; }
 @keyframes dash-flow { to { stroke-dashoffset: -24; } }
 .route-flow { animation: dash-flow 0.8s linear infinite; }
+
+/* Page transition (redesigned public pages). Fills backwards only, so no transform is left behind. */
+@keyframes page-enter { from { opacity: 0; transform: translateY(8px); } }
+.page-enter { animation: page-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
 /* Skeleton shimmer */
 @keyframes shimmer { 100% { transform: translateX(100%); } }
@@ -384,5 +420,7 @@ html.lenis { height: auto; }
   .print-area { position: absolute; inset: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track, .route-flow, .you-are-here-ring { animation: none; }
+  .route-flow, .you-are-here-ring, .page-enter { animation: none; }
+  .cta, .site-card, .site-card::after, .site-zoom, .aisle-rule::before, .aisle-rule::after, .site-header * { transition: none; }
+  .site-card:is(a):hover, .site-card:hover .site-zoom { transform: none; }
 }

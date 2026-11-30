@@ -156,5 +156,16 @@ export interface Enquiry extends BaseRecord {
   status: "new" | "contacted" | "closed";
 }
 
+/* ─── Contact form ───────────────────────────────────────────────────────── */
+export type ContactTopic = "general" | "feedback" | "lost" | "other";
+
+export interface ContactMessage extends BaseRecord {
+  name: string;
+  phone: string;
+  email?: string;
+  topic: ContactTopic;
+  message: string;
+}
+
 /* ─── Session ────────────────────────────────────────────────────────────── */
 export type Role = "admin" | "shop";

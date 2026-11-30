@@ -1,162 +1,175 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Baby, Bank, Bus, Car, CaretDown, FirstAid, Lightning, MoonStars, Motorcycle, Package, Train, Wheelchair, WifiHigh, Info, ShieldCheck } from "@phosphor-icons/react";
-import { MALL } from "@/lib/catalog";
-import { openStatus } from "@/lib/hours";
-import { cn, img, unsplash } from "@/lib/utils";
-import { EASE, FadeUp, Parallax, SectionHeading, Stagger, StaggerItem, TextReveal } from "../motion";
+import Link from "next/link";
+import { ArrowRight, ArrowsDownUp, Baby, Bank, Bus, Car, ForkKnife, Info, MapTrifold, MoonStars, Package, LetterCircleP, SquaresFour, Stairs, Taxi, Toilet, Wheelchair, type Icon } from "@phosphor-icons/react";
+import { CATEGORIES, FLOORS, MALL } from "@/lib/catalog";
+import { amenities, type AmenityKind } from "@/lib/floorplan";
+import { DAYS, HOLIDAY_LABEL, HOURS_LABEL, dhakaDay } from "@/lib/hours";
+import { cn } from "@/lib/utils";
+import { AisleLine } from "../motion";
+import { Enter, EnterGroup, EnterItem, LevelTag, MapEmbed, PageHero, Placeholder, SectionHead } from "./kit";
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const FAQ = [
-  ["What are the opening hours?", "Shops are open 10 AM to 9 PM. The food court and cineplex stay open until 10 PM. The whole complex is closed on Tuesday, the weekly holiday. Hours may be extended before Eid."],
-  ["Is there parking?", "Yes — three basement levels with car and motorbike parking, 24/7 security and CCTV. Charges are posted at the entry gate."],
-  ["How do I find a shop?", "Use the Floor Map on this website: search the shop name, then follow the red walking route from the information desk. Information desks are on every level next to the atrium."],
-  ["Can I order online and pick up?", "Yes. Order from the Marketplace, choose ‘Pick up in store’ and show your order reference at the shop counter. Most orders are ready within an hour."],
-  ["Where are the prayer rooms and washrooms?", "Every level has washrooms and a prayer room off the main corridor — look for the icons on the floor map."],
-  ["Is the mall wheelchair accessible?", "All levels are step-free with lifts beside the atrium. Wheelchairs can be borrowed free at the Level 1 information desk."],
+const foodFloor = FLOORS.find((f) => f.cats.includes("food"))!;
+
+const REASONS: { icon: Icon; title: string; text: string }[] = [
+  { icon: SquaresFour, title: "Every category", text: `${CATEGORIES.length} categories across ${FLOORS.length} levels, under one roof.` },
+  { icon: ForkKnife, title: "Food court", text: `Eat, then catch a film, on ${foodFloor.name.replace(" ", "\u00a0")}.` },
+  { icon: Package, title: "Order and pick up", text: "Buy online and collect from the shop counter." },
+  { icon: MapTrifold, title: "Step-by-step directions", text: "Follow a walking route to any shop's door." },
+];
+
+/** Levels that have an amenity, taken from the floor plans. */
+const levelsWith = (kind: AmenityKind) => FLOORS.filter((f) => amenities(f.id).some((a) => a.kind === kind)).map((f) => f.id);
+
+const FACILITIES: { icon: Icon; title: string; kind: AmenityKind }[] = [
+  { icon: MoonStars, title: "Prayer rooms", kind: "prayer" },
+  { icon: Toilet, title: "Restrooms", kind: "wc" },
+  { icon: ArrowsDownUp, title: "Lifts", kind: "lift" },
+  { icon: Info, title: "Information desk", kind: "info" },
+  { icon: Bank, title: "ATMs", kind: "atm" },
+  { icon: Baby, title: "Baby care room", kind: "baby" },
+];
+// TODO: confirm each of these with mall operations, then replace the placeholder
+const UNCONFIRMED: { icon: Icon; title: string; need: string }[] = [
+  { icon: Stairs, title: "Escalators", need: "levels served" },
+  { icon: Wheelchair, title: "Wheelchair access", need: "confirm access and loan service" },
+  { icon: LetterCircleP, title: "Parking", need: "confirm levels and charges" },
 ];
 
 export function VisitPage() {
-  const [status, setStatus] = useState<ReturnType<typeof openStatus> | null>(null);
   const [today, setToday] = useState(-1);
-  const [faq, setFaq] = useState<number | null>(0);
-  useEffect(() => {
-    setStatus(openStatus());
-    setToday(new Date().getDay());
-  }, []);
+  useEffect(() => setToday(dhakaDay()), []);
+
   return (
-    <div className="pb-24">
-      <section className="relative h-[70vh] min-h-[520px] overflow-hidden bg-bg-deep">
-        <Parallax src={img(unsplash("1555529669-e69e7aa0ba9a"), 2200)} alt="" className="absolute inset-0 opacity-70" strength={80} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/50" />
-        <div className="container-site relative flex h-full flex-col justify-end pb-14 text-white">
-          <span className="text-eyebrow">Plan your visit</span>
-          <TextReveal immediate text={"Everything you need\nbefore you come"} className="text-display mt-4 text-[clamp(2.4rem,5.6vw,4.8rem)] !text-white" />
-          {status && (
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[14px] backdrop-blur">
-              <span className={cn("h-2 w-2 rounded-full", status.open ? "bg-[#12B76A]" : "bg-[#F59E0B]")} /> <b>{status.label}</b> · {status.sub}
-            </motion.p>
-          )}
-        </div>
-      </section>
+    <>
+      <PageHero eyebrow="Visitor guide" title="Plan your visit" sub="Opening hours, directions and facilities in one place." />
 
       <section className="section-y">
-        <div className="container-site grid gap-12 lg:grid-cols-2">
-          <FadeUp>
-            <span className="text-eyebrow">Opening hours</span>
-            <h2 className="text-display mt-3 text-[clamp(2rem,4vw,3.2rem)]">
-              Open six days, <span className="text-accent">closed Tuesday</span>
-            </h2>
-            <div className="mt-8 overflow-hidden rounded-[10px] border border-line">
-              {DAYS.map((d, i) => (
-                <div key={d} className={cn("flex items-center justify-between border-b border-line px-5 py-3.5 text-[15px] last:border-0", i === today && "bg-bg-tint")}>
-                  <span className={cn("font-medium", i === today ? "text-accent-text" : "text-ink")}>
-                    {d} {i === today && <span className="ms-2 text-[11px] font-bold uppercase tracking-wider">Today</span>}
-                  </span>
-                  <span className={cn("tabular", i === MALL.weeklyHoliday ? "font-semibold text-bad-ink" : "text-ink-body")}>{i === MALL.weeklyHoliday ? "Closed" : "10:00 AM – 9:00 PM"}</span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-[13px] text-ink-muted">Food court & cineplex until 10 PM. Hours can change during Eid and national holidays.</p>
-          </FadeUp>
-          <FadeUp delay={0.1}>
-            <div className="overflow-hidden rounded-[10px] border border-line">
-              <iframe title="Map" className="h-[380px] w-full grayscale-[30%]" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=90.3855%2C23.7475%2C90.3960%2C23.7545&layer=mapnik&marker=23.7509%2C90.3907" />
-              <div className="flex items-center justify-between gap-4 p-5">
-                <div>
-                  <p className="text-[15px] font-semibold text-ink">{MALL.full}</p>
-                  <p className="text-[13.5px] text-ink-muted">{MALL.address}</p>
-                </div>
-                <a href={MALL.mapsUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm shrink-0">
-                  Directions <ArrowUpRight size={14} />
-                </a>
-              </div>
-            </div>
-          </FadeUp>
+        <div className="container-site">
+          <SectionHead eyebrow="Why visit" title="Four good reasons" />
+          <EnterGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {REASONS.map((r) => (
+              <EnterItem key={r.title} className="site-card p-6">
+                <r.icon size={28} className="text-accent" aria-hidden />
+                <h3 className="mt-5 text-[17px] font-semibold text-ink">{r.title}</h3>
+                <p className="mt-1 text-ink-body">{r.text}</p>
+              </EnterItem>
+            ))}
+          </EnterGroup>
         </div>
       </section>
 
       <section className="section-y bg-bg-soft">
-        <div className="container-site">
-          <SectionHeading eyebrow="Getting here" title={"Metro, bus, car\nor bike"} />
-          <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[
-              [Train, "Metro rail", "Karwan Bazar station on MRT Line 6, about a 10-minute walk via Panthapath."],
-              [Bus, "Bus", "Panthapath and Farmgate stops are served by most city routes."],
-              [Car, "Car & ride-share", "Drop-off at the Panthapath main entrance; basement parking on three levels."],
-              [Motorcycle, "Motorbike", "Dedicated bike parking in basement 1 with helmet lockers."],
-            ].map(([I, t, d]) => {
-              const Ico = I as typeof Car;
-              return (
-                <StaggerItem key={t as string} className="card card-hover group p-7">
-                  <span className="icon-chip">
-                    <Ico size={24} />
-                  </span>
-                  <p className="mt-5 text-[18px] font-semibold text-ink">{t as string}</p>
-                  <p className="mt-1 text-[14.5px] text-ink-muted">{d as string}</p>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+        <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <SectionHead eyebrow="Opening hours" title={`Closed on ${HOLIDAY_LABEL}s`} className="!mb-0 self-start" />
+          <Enter>
+            <table className="w-full border-collapse overflow-hidden rounded-[4px] bg-surface text-[16px]">
+              <caption className="sr-only">Mall opening hours by day</caption>
+              <tbody>
+                {DAYS.map((d, i) => {
+                  const now = i === today;
+                  const off = i === MALL.weeklyHoliday;
+                  return (
+                    <tr key={d} aria-current={now ? "date" : undefined} className={cn("border border-line", now && "bg-bg-tint")}>
+                      <th scope="row" className={cn("px-5 py-3.5 text-start font-medium", now ? "text-accent-text" : "text-ink")}>
+                        {d}
+                        {now && <span className="ms-3 text-[13px] font-semibold">Today</span>}
+                      </th>
+                      <td className={cn("tabular px-5 py-3.5 text-end", off ? "font-semibold text-ink" : "text-ink-body")}>{off ? "Closed" : HOURS_LABEL}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {/* TODO: supply Eid, Ramadan and public holiday hours */}
+            <p className="mt-3 text-[14px] text-ink-muted">
+              Eid and public holidays: <Placeholder>holiday hours</Placeholder>
+            </p>
+          </Enter>
         </div>
       </section>
 
       <section className="section-y">
         <div className="container-site">
-          <SectionHeading eyebrow="Facilities" title={"Comfort on\nevery level"} />
-          <Stagger className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line md:grid-cols-4">
-            {[
-              [WifiHigh, "Free Wi-Fi"],
-              [Wheelchair, "Wheelchairs & lifts"],
-              [Baby, "Baby care rooms"],
-              [MoonStars, "Prayer rooms"],
-              [Bank, "ATMs & exchange"],
-              [FirstAid, "First aid"],
-              [Lightning, "Full power backup"],
-              [ShieldCheck, "24/7 security"],
-              [Package, "Parcel & hand-carry desk"],
-              [Info, "Information desks"],
-              [Car, "Valet on weekends"],
-              [Motorcycle, "Bike parking"],
-            ].map(([I, t]) => {
-              const Ico = I as typeof Car;
-              return (
-                <StaggerItem key={t as string} className="group flex items-center gap-3 bg-surface p-5">
-                  <Ico size={22} className="text-accent" />
-                  <span className="text-[14.5px] font-medium text-ink">{t as string}</span>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-        </div>
-      </section>
-
-      <section className="section-y bg-bg-soft">
-        <div className="container-site grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <span className="text-eyebrow">FAQ</span>
-            <TextReveal text={"Questions,\nanswered"} className="text-display mt-4 text-[clamp(2.2rem,5vw,4rem)]" />
+          <SectionHead eyebrow="Getting here" title="On Panthapath, Dhaka" />
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+            {/* TODO: supply parking, drop-off and bus details */}
+            <EnterGroup>
+              <Stop icon={Car} title="Car and parking">
+                <Placeholder>parking entrance, levels and charges</Placeholder>
+              </Stop>
+              <Stop icon={Taxi} title="Rickshaw and CNG">
+                The main entrance opens onto Panthapath. <Placeholder>drop-off point</Placeholder>
+              </Stop>
+              <Stop icon={Bus} title="Bus" last>
+                <Placeholder>nearest stops and routes</Placeholder>
+              </Stop>
+            </EnterGroup>
+            <MapEmbed />
           </div>
-          <div className="divide-y divide-line border-y border-line">
-            {FAQ.map(([q, a], i) => (
-              <div key={q}>
-                <button onClick={() => setFaq(faq === i ? null : i)} className="flex w-full items-center justify-between gap-6 py-5 text-start">
-                  <span className={cn("text-[17px] font-semibold transition", faq === i ? "text-accent-text" : "text-ink")}>{q}</span>
-                  <CaretDown size={18} className={cn("shrink-0 transition", faq === i && "rotate-180 text-accent")} />
-                </button>
-                <AnimatePresence initial={false}>
-                  {faq === i && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-                      <p className="pb-5 text-[15.5px] text-ink-muted">{a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+        </div>
+      </section>
+
+      <section className="section-y bg-bg-soft">
+        <div className="container-site">
+          <SectionHead eyebrow="Facilities" title="What's on each level" />
+          <EnterGroup gap={0.06} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FACILITIES.map((f) => (
+              <EnterItem key={f.title} className="site-card flex gap-4 p-5">
+                <f.icon size={26} className="shrink-0 text-accent" aria-hidden />
+                <div>
+                  <h3 className="text-[16px] font-semibold text-ink">{f.title}</h3>
+                  <p className="mt-2 flex flex-wrap gap-1.5">
+                    {levelsWith(f.kind).map((l) => (
+                      <LevelTag key={l} floor={l} />
+                    ))}
+                  </p>
+                </div>
+              </EnterItem>
+            ))}
+          </EnterGroup>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {UNCONFIRMED.map((f) => (
+              <div key={f.title} className="site-card flex gap-4 p-5">
+                <f.icon size={26} className="shrink-0 text-ink-muted" aria-hidden />
+                <div>
+                  <h3 className="text-[16px] font-semibold text-ink">{f.title}</h3>
+                  <p className="mt-2 text-[14px]">
+                    <Placeholder>{f.need}</Placeholder>
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
-    </div>
+
+      <section className="border-t border-line bg-bg-tint py-12 md:py-14">
+        <Enter className="container-site flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <h2 className="text-display text-[clamp(1.7rem,3vw,2.5rem)]">Know your way around</h2>
+          <Link href="/directory" className="cta cta-primary self-start md:self-auto">
+            Open the floor map <ArrowRight size={16} weight="bold" aria-hidden />
+          </Link>
+        </Enter>
+      </section>
+    </>
+  );
+}
+
+/** One stop on the vertical aisle line. */
+function Stop({ icon: I, title, children, last }: { icon: Icon; title: string; children: React.ReactNode; last?: boolean }) {
+  return (
+    <EnterItem className="flex gap-5">
+      <div className="flex flex-col items-center">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[4px] bg-bg-tint text-accent-text">
+          <I size={24} aria-hidden />
+        </span>
+        {!last && <AisleLine vertical className="my-2 min-h-12 flex-1" />}
+      </div>
+      <div className={cn("pt-2", !last && "pb-8")}>
+        <h3 className="text-[17px] font-semibold text-ink">{title}</h3>
+        <p className="mt-1 text-ink-body">{children}</p>
+      </div>
+    </EnterItem>
   );
 }

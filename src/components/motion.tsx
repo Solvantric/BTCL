@@ -3,9 +3,10 @@
  * Motion primitives — same language as the ICCB site:
  * expo-out easing, masked line reveals, staggered grids, counters, parallax.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, type HTMLMotionProps, type Variants } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { cn, img } from "@/lib/utils";
 
 export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const EASE_PREMIUM: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -207,6 +208,61 @@ export function SectionHeading({ eyebrow, title, sub, className, align = "left",
         )}
       </div>
       {action && <FadeUp delay={0.2}>{action}</FadeUp>}
+    </div>
+  );
+}
+
+/** Media query that is always false during server render and hydration. */
+export function useMedia(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(query);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+}
+
+/** The site's signature: a 2px red line with a square end-cap that draws in from its start. */
+export function AisleLine({ className, vertical = false, delay = 0 }: { className?: string; vertical?: boolean; delay?: number }) {
+  const hidden = vertical ? "inset(0 0 100% 0)" : "inset(0 100% 0 0)";
+  return (
+    <motion.span aria-hidden className={cn("block", vertical ? "w-1.5" : "h-1.5", className)} initial="off" whileInView="on" viewport={{ once: true }}>
+      <motion.span
+        className={cn("flex items-center", vertical ? "h-full flex-col" : "w-full")}
+        variants={{ off: { clipPath: hidden }, on: { clipPath: "inset(0 0 0 0)", transition: { duration: 0.75, delay, ease: EASE_PREMIUM } } }}
+      >
+        <span className={cn("flex-1 bg-accent", vertical ? "w-[2px]" : "h-[2px]")} />
+        <span className="h-1.5 w-1.5 shrink-0 bg-accent" />
+      </motion.span>
+    </motion.span>
+  );
+}
+
+/** Unsplash already resizes, so next/image asks it for the exact width. Data URLs pass through. */
+const photoLoader = ({ src, width }: { src: string; width: number }) => img(src, width);
+
+/** next/image filling its parent, at the right size for the screen. */
+export function Photo({ src, alt, sizes, preload, className, onLoad }: { src: string; alt: string; sizes: string; preload?: boolean; className?: string; onLoad?: () => void }) {
+  return <Image loader={photoLoader} src={src} alt={alt} fill sizes={sizes} preload={preload} onLoad={onLoad} className={cn("object-cover", className)} />;
+}
+
+/** RevealImage's red wipe with a slow Parallax drift, around one or more `Photo`s. */
+export function RevealPhoto({ children, className, strength = 0 }: { children: React.ReactNode; className?: string; strength?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true });
+  const still = useMedia("(prefers-reduced-motion: reduce), (max-width: 767px)");
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const s = still ? 0 : strength;
+  const y = useTransform(scrollYProgress, [0, 1], [-s, s]);
+  return (
+    <div ref={ref} className={cn("relative overflow-hidden", className)}>
+      <motion.div className="absolute inset-0" style={{ y, scale: strength ? 1.14 : 1 }}>
+        {children}
+      </motion.div>
+      <motion.div aria-hidden className="absolute inset-0 origin-right bg-accent" initial={{ scaleX: 1 }} animate={inView ? { scaleX: 0 } : {}} transition={{ duration: 0.9, ease: EASE_PREMIUM, delay: 0.1 }} />
     </div>
   );
 }

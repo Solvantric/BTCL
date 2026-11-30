@@ -7,11 +7,11 @@ import { Clock, EnvelopeSimple, List, MagnifyingGlass, Moon, Phone, ShoppingBag,
 import { useTheme } from "next-themes";
 import { MALL } from "@/lib/catalog";
 import { useCart, useHydrated, useSession } from "@/lib/db";
-import { HOLIDAY_LABEL, HOURS_LABEL, dhakaDay, openStatus } from "@/lib/hours";
+import { HOURS_LABEL } from "@/lib/hours";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
-import { useFocusTrap } from "./kit";
+import { useFocusTrap, useMallStatus } from "./kit";
 import { EASE } from "../motion";
 import { useEsc, useScrollLock } from "../ui";
 
@@ -26,20 +26,6 @@ const MORE = [
   { href: "/rent", label: "Rent a space" },
   { href: "/contact", label: "Contact" },
 ];
-
-function useMallStatus() {
-  const [status, setStatus] = useState<{ open: boolean; text: string } | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const s = openStatus();
-      setStatus({ open: s.open, text: dhakaDay() === MALL.weeklyHoliday ? `Closed today · ${HOLIDAY_LABEL}` : `Open today · ${HOURS_LABEL}` });
-    };
-    tick();
-    const t = setInterval(tick, 60000);
-    return () => clearInterval(t);
-  }, []);
-  return status;
-}
 
 export function Header() {
   const pathname = usePathname();

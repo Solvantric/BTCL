@@ -1,13 +1,13 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useInView } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import type { Product, ShopCategory } from "@/lib/types";
 import { CAT, MARKET_CATEGORIES } from "@/lib/catalog";
 import { db } from "@/lib/db";
-import { Photo, useMedia } from "../motion";
-import { Enter, PauseButton, Placeholder, SectionHead, useAutoplay } from "../site/kit";
+import { EASE, Photo, RevealBlock, useMedia } from "../motion";
+import { PauseButton, Placeholder, SectionHead, useAutoplay } from "../site/kit";
 
 const EVERY_MS = 3000;
 
@@ -38,71 +38,85 @@ function pickBrands(products: Product[]): Brand[] {
 export function Brands() {
   const products = db.products.use();
   const brands = useMemo(() => pickBrands(products), [products]);
-  const track = useRef<HTMLUListElement>(null);
-  const inView = useInView(track);
-  const still = useMedia("(prefers-reduced-motion: reduce)");
+  const root = useRef<HTMLDivElement>(null);
+  const inView = useInView(root);
+  const lg = useMedia("(min-width: 1024px)");
+  const md = useMedia("(min-width: 640px)");
+  const [start, setStart] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const n = brands.length;
 
-  const step = (dir: 1 | -1) => {
-    const el = track.current;
-    const card = el?.children[0] as HTMLElement | undefined;
-    const next = el?.children[1] as HTMLElement | undefined;
-    if (!el || !card) return;
-    const w = next ? next.offsetLeft - card.offsetLeft : card.offsetWidth;
-    const max = el.scrollWidth - el.clientWidth;
-    const atEnd = el.scrollLeft >= max - 4;
-    const atStart = el.scrollLeft <= 4;
-    const left = dir === 1 ? (atEnd ? 0 : el.scrollLeft + w) : atStart ? max : el.scrollLeft - w;
-    el.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+  const step = (d: 1 | -1) => {
+    setDir(d);
+    setStart((s) => (s + d + n) % n);
   };
-  const auto = useAutoplay(EVERY_MS, inView, () => step(1));
-
-  // pressing an arrow means the visitor has taken over
-  const go = (dir: 1 | -1) => {
+  const auto = useAutoplay(EVERY_MS, inView && n > 0, () => step(1));
+  // taking over by arrow or swipe stops the autoplay
+  const go = (d: 1 | -1) => {
     auto.pause();
-    step(dir);
+    step(d);
   };
 
-  if (!brands.length) return null;
+  if (!n) return null;
+  const shown = Array.from({ length: Math.min(n, lg ? 4 : md ? 3 : 2) }, (_, i) => brands[(start + i) % n]);
+
   return (
     <section className="section-y bg-bg-soft" aria-label="Brands" aria-roledescription="carousel">
       <div className="container-site">
         <SectionHead
           eyebrow="Brands"
-          title="Brands we work with"
+          title={"Brands\nwe work with"}
+          sub="The most widely stocked brand in each category. Choose one to see every shop that sells it."
           action={
             <div className="flex gap-2">
               <PauseButton bordered playing={auto.playing} onClick={auto.toggle} what="brands" />
-              <button onClick={() => go(-1)} aria-label="Previous brands" className="cta cta-secondary !px-4">
+              <button onClick={() => go(-1)} aria-label="Previous brand" className="cta cta-secondary !px-4">
                 <ArrowLeft size={18} aria-hidden />
               </button>
-              <button onClick={() => go(1)} aria-label="Next brands" className="cta cta-secondary !px-4">
+              <button onClick={() => go(1)} aria-label="Next brand" className="cta cta-secondary !px-4">
                 <ArrowRight size={18} aria-hidden />
               </button>
             </div>
           }
         />
-        <Enter>
-          <ul ref={track} {...auto.hold} className="no-scrollbar relative -mx-[clamp(1rem,4vw,3rem)] flex snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3rem)] gap-4 overflow-x-auto px-[clamp(1rem,4vw,3rem)] py-2 xl:mx-0 xl:scroll-px-0 xl:px-0">
-            {brands.map((b) => (
-              <li key={b.cat + b.name} className="w-[62%] shrink-0 snap-start sm:w-[34%] lg:w-[calc((100%-4rem)/5)]">
-                <Link href={`/marketplace?q=${encodeURIComponent(b.name)}&cat=${b.cat}`} className="site-card aisle-host flex h-full flex-col">
-                  <span className="relative block aspect-[4/3] overflow-hidden rounded-t-[3px] bg-bg-soft">
-                    <Photo src={b.image} alt="" sizes="(min-width: 1024px) 250px, (min-width: 640px) 34vw, 62vw" className="site-zoom" />
-                  </span>
-                  <span className="block p-5">
-                    <span className="block font-display text-[22px] font-semibold uppercase leading-tight text-ink">{b.name}</span>
-                    <span className="mt-1 block text-[14px] text-ink-muted">
-                      {CAT[b.cat].short}, {b.shops} {b.shops === 1 ? "shop" : "shops"}
-                    </span>
-                  </span>
-                  <span className="aisle-rule !-bottom-[3px]" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Enter>
+        <RevealBlock>
+          <div ref={root} {...auto.hold} className="-mx-3 overflow-hidden px-3 py-3">
+            <motion.ul
+              className="relative grid touch-pan-y grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
+              onPanEnd={(_, i) => Math.abs(i.offset.x) > 50 && Math.abs(i.offset.x) > Math.abs(i.offset.y) && go(i.offset.x < 0 ? 1 : -1)}
+            >
+              <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+                {shown.map((b) => (
+                  <motion.li
+                    key={b.cat + b.name}
+                    layout="position"
+                    custom={dir}
+                    variants={{ from: (d: number) => ({ opacity: 0, x: d * 80 }), here: { opacity: 1, x: 0 }, gone: (d: number) => ({ opacity: 0, x: d * -80 }) }}
+                    initial="from"
+                    animate="here"
+                    exit="gone"
+                    transition={{ duration: 0.6, ease: EASE }}
+                  >
+                    <Link href={`/marketplace?q=${encodeURIComponent(b.name)}&cat=${b.cat}`} draggable={false} className="site-card aisle-host flex h-full flex-col !rounded-[22px] p-2.5">
+                      <span className="relative block aspect-[4/3] overflow-hidden rounded-[15px] bg-bg-soft">
+                        <Photo src={b.image} alt="" sizes="(min-width: 1024px) 300px, (min-width: 640px) 32vw, 46vw" className="site-zoom pointer-events-none" />
+                      </span>
+                      <span className="block px-2.5 pb-3 pt-4">
+                        <span className="block truncate font-display text-[19px] font-semibold uppercase leading-tight text-ink md:text-[22px]">{b.name}</span>
+                        <span className="mt-1 block text-[14px] text-ink-muted">
+                          {CAT[b.cat].short}, {b.shops} {b.shops === 1 ? "shop" : "shops"}
+                        </span>
+                      </span>
+                      <span className="aisle-rule !-bottom-[3px]" />
+                    </Link>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </motion.ul>
+          </div>
+        </RevealBlock>
         {/* TODO: replace the demo brand names and product photos with the real partner brands and logos */}
-        <p className="mt-5 text-[14px] text-ink-muted">
+        <p className="mt-3 text-[14px] text-ink-muted">
           Demo brands. <Placeholder>partner brand names and logos</Placeholder>
         </p>
       </div>

@@ -6,8 +6,8 @@ import { CATEGORIES, FLOORS, MALL } from "@/lib/catalog";
 import { amenities, type AmenityKind } from "@/lib/floorplan";
 import { DAYS, HOLIDAY_LABEL, HOURS_LABEL, dhakaDay } from "@/lib/hours";
 import { cn } from "@/lib/utils";
-import { AisleLine } from "../motion";
-import { Enter, EnterGroup, EnterItem, LevelTag, MapEmbed, PageHero, Placeholder, SectionHead } from "./kit";
+import { AisleLine, RevealBlock, RevealGroup, RevealItem } from "../motion";
+import { LevelTag, MapEmbed, PageHero, Placeholder, SectionHead } from "./kit";
 
 const foodFloor = FLOORS.find((f) => f.cats.includes("food"))!;
 
@@ -46,23 +46,23 @@ export function VisitPage() {
 
       <section className="section-y">
         <div className="container-site">
-          <SectionHead eyebrow="Why visit" title="Four good reasons" />
-          <EnterGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHead eyebrow="Why visit" title="Four good reasons" sub="Shop, eat and collect online orders in one trip, with clear directions to every door." />
+          <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {REASONS.map((r) => (
-              <EnterItem key={r.title} className="site-card p-6">
+              <RevealItem key={r.title} className="site-card p-6">
                 <r.icon size={28} className="text-accent" aria-hidden />
                 <h3 className="mt-5 text-[17px] font-semibold text-ink">{r.title}</h3>
                 <p className="mt-1 text-ink-body">{r.text}</p>
-              </EnterItem>
+              </RevealItem>
             ))}
-          </EnterGroup>
+          </RevealGroup>
         </div>
       </section>
 
       <section className="section-y bg-bg-soft">
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-          <SectionHead eyebrow="Opening hours" title={`Closed on ${HOLIDAY_LABEL}s`} className="!mb-0 self-start" />
-          <Enter>
+          <SectionHead eyebrow="Opening hours" title={`Closed on ${HOLIDAY_LABEL}s`} sub="The mall keeps the same hours on the other six days. Check this table before you set out." className="!mb-0 self-start" />
+          <RevealBlock>
             <table className="w-full border-collapse overflow-hidden rounded-[4px] bg-surface text-[16px]">
               <caption className="sr-only">Mall opening hours by day</caption>
               <tbody>
@@ -85,16 +85,16 @@ export function VisitPage() {
             <p className="mt-3 text-[14px] text-ink-muted">
               Eid and public holidays: <Placeholder>holiday hours</Placeholder>
             </p>
-          </Enter>
+          </RevealBlock>
         </div>
       </section>
 
       <section className="section-y">
         <div className="container-site">
-          <SectionHead eyebrow="Getting here" title="On Panthapath, Dhaka" />
+          <SectionHead eyebrow="Getting here" title="On Panthapath, Dhaka" sub="Pick how you are travelling, then open the map for turn-by-turn directions." />
           <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
             {/* TODO: supply parking, drop-off and bus details */}
-            <EnterGroup>
+            <RevealGroup>
               <Stop icon={Car} title="Car and parking">
                 <Placeholder>parking entrance, levels and charges</Placeholder>
               </Stop>
@@ -104,7 +104,7 @@ export function VisitPage() {
               <Stop icon={Bus} title="Bus" last>
                 <Placeholder>nearest stops and routes</Placeholder>
               </Stop>
-            </EnterGroup>
+            </RevealGroup>
             <MapEmbed />
           </div>
         </div>
@@ -112,10 +112,10 @@ export function VisitPage() {
 
       <section className="section-y bg-bg-soft">
         <div className="container-site">
-          <SectionHead eyebrow="Facilities" title="What's on each level" />
-          <EnterGroup gap={0.06} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionHead eyebrow="Facilities" title="What's on each level" sub="The tags show which levels have each facility. All of them are marked on the floor map." />
+          <RevealGroup gap={0.06} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FACILITIES.map((f) => (
-              <EnterItem key={f.title} className="site-card flex gap-4 p-5">
+              <RevealItem key={f.title} className="site-card flex gap-4 p-5">
                 <f.icon size={26} className="shrink-0 text-accent" aria-hidden />
                 <div>
                   <h3 className="text-[16px] font-semibold text-ink">{f.title}</h3>
@@ -125,9 +125,9 @@ export function VisitPage() {
                     ))}
                   </p>
                 </div>
-              </EnterItem>
+              </RevealItem>
             ))}
-          </EnterGroup>
+          </RevealGroup>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {UNCONFIRMED.map((f) => (
               <div key={f.title} className="site-card flex gap-4 p-5">
@@ -145,12 +145,12 @@ export function VisitPage() {
       </section>
 
       <section className="border-t border-line bg-bg-tint py-12 md:py-14">
-        <Enter className="container-site flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <RevealBlock className="container-site flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <h2 className="text-display text-[clamp(1.7rem,3vw,2.5rem)]">Know your way around</h2>
           <Link href="/directory" className="cta cta-primary self-start md:self-auto">
             Open the floor map <ArrowRight size={16} weight="bold" aria-hidden />
           </Link>
-        </Enter>
+        </RevealBlock>
       </section>
     </>
   );
@@ -159,7 +159,7 @@ export function VisitPage() {
 /** One stop on the vertical aisle line. */
 function Stop({ icon: I, title, children, last }: { icon: Icon; title: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <EnterItem className="flex gap-5">
+    <RevealItem className="flex gap-5">
       <div className="flex flex-col items-center">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[4px] bg-bg-tint text-accent-text">
           <I size={24} aria-hidden />
@@ -170,6 +170,6 @@ function Stop({ icon: I, title, children, last }: { icon: Icon; title: string; c
         <h3 className="text-[17px] font-semibold text-ink">{title}</h3>
         <p className="mt-1 text-ink-body">{children}</p>
       </div>
-    </EnterItem>
+    </RevealItem>
   );
 }

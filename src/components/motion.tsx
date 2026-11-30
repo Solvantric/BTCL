@@ -266,3 +266,29 @@ export function RevealPhoto({ children, className, strength = 0 }: { children: R
     </div>
   );
 }
+
+/* ─── Reveal: scroll-triggered blur + rise ───────────────────────────────── */
+/** Shorter and smaller on phones; instant for reduced motion. The blur is dropped afterwards. */
+function useReveal() {
+  const phone = useMedia("(max-width: 767px)");
+  const still = useMedia("(prefers-reduced-motion: reduce)");
+  const duration = still ? 0 : phone ? 0.5 : 0.85;
+  return (delay = 0): Variants => ({
+    hidden: { opacity: 0, y: 16, filter: "blur(8px)" },
+    show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration, delay: still ? 0 : delay, ease: EASE_PREMIUM }, transitionEnd: { filter: "none" } },
+  });
+}
+
+export function RevealBlock({ delay = 0, ...props }: HTMLMotionProps<"div"> & { delay?: number }) {
+  const reveal = useReveal();
+  return <motion.div variants={reveal(delay)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-8% 0px" }} {...props} />;
+}
+
+export function RevealGroup({ gap = 0.07, ...props }: HTMLMotionProps<"div"> & { gap?: number }) {
+  return <motion.div variants={{ hidden: {}, show: { transition: { staggerChildren: gap } } }} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-8% 0px" }} {...props} />;
+}
+
+export function RevealItem(props: HTMLMotionProps<"div">) {
+  const reveal = useReveal();
+  return <motion.div variants={reveal()} {...props} />;
+}

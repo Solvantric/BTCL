@@ -1,25 +1,13 @@
 "use client";
 /** Building blocks for the redesigned public pages. */
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
-import type { HTMLMotionProps } from "framer-motion";
-import { ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
 import { MALL } from "@/lib/catalog";
+import { HOLIDAY_LABEL, HOURS_LABEL, dhakaDay, openStatus } from "@/lib/hours";
 import type { FloorId } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { AisleLine, Counter, EASE_PREMIUM, FadeUp, Stagger, StaggerItem, TextReveal, useMedia } from "../motion";
-
-/* ─── Entrances: shorter on phones, and never more than 16px of travel ───── */
-const useEnterDuration = () => (useMedia("(max-width: 767px)") ? 0.5 : 0.8);
-
-export function Enter(props: HTMLMotionProps<"div">) {
-  const duration = useEnterDuration();
-  return <FadeUp y={16} transition={{ duration, ease: EASE_PREMIUM }} {...props} />;
-}
-export const EnterGroup = Stagger;
-export function EnterItem(props: HTMLMotionProps<"div">) {
-  const duration = useEnterDuration();
-  return <StaggerItem variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration, ease: EASE_PREMIUM } } }} {...props} />;
-}
+import { AisleLine, Counter, RevealBlock, TextReveal, useMedia } from "../motion";
 
 /* ─── Headings ───────────────────────────────────────────────────────────── */
 function Title({ text }: { text: string }) {
@@ -33,7 +21,7 @@ function Title({ text }: { text: string }) {
 
 export function SectionHead({ eyebrow, title, sub, action, className }: { eyebrow: string; title: string; sub?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between", className)}>
+    <RevealBlock className={cn("mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between", className)}>
       <div>
         <p className="text-[13px] font-semibold text-accent-text">{eyebrow}</p>
         <h2 className="text-display mt-2 text-[clamp(1.9rem,3.6vw,3rem)]">
@@ -43,7 +31,7 @@ export function SectionHead({ eyebrow, title, sub, action, className }: { eyebro
         {sub && <p className="mt-4 max-w-xl text-ink-body">{sub}</p>}
       </div>
       {action}
-    </div>
+    </RevealBlock>
   );
 }
 
@@ -63,6 +51,15 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
         {children}
       </div>
     </section>
+  );
+}
+
+export function MoreLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link href={href} className="aisle-host relative inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-ink md:self-auto">
+      {children} <ArrowRight size={16} aria-hidden />
+      <span className="aisle-rule" />
+    </Link>
   );
 }
 
@@ -91,7 +88,7 @@ export function CountStat({ value, label }: { value: number; label: string }) {
 
 export function MapEmbed({ className }: { className?: string }) {
   return (
-    <div className={cn("overflow-hidden rounded-[4px] border border-line bg-surface", className)}>
+    <div className={cn("overflow-hidden rounded-[18px] border border-line bg-surface", className)}>
       <iframe
         title={`Map showing ${MALL.full}`}
         className="block h-[340px] w-full"
@@ -106,6 +103,21 @@ export function MapEmbed({ className }: { className?: string }) {
       </div>
     </div>
   );
+}
+
+/* ─── Live opening status ────────────────────────────────────────────────── */
+export function useMallStatus() {
+  const [status, setStatus] = useState<{ open: boolean; text: string } | null>(null);
+  useEffect(() => {
+    const tick = () => {
+      const s = openStatus();
+      setStatus({ open: s.open, text: dhakaDay() === MALL.weeklyHoliday ? `Closed today · ${HOLIDAY_LABEL}` : `Open today · ${HOURS_LABEL}` });
+    };
+    tick();
+    const t = setInterval(tick, 60000);
+    return () => clearInterval(t);
+  }, []);
+  return status;
 }
 
 /* ─── Autoplay ───────────────────────────────────────────────────────────── */

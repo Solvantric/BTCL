@@ -298,7 +298,7 @@ body {
   .cta {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 48px; padding: 0 24px;
-    border: 1px solid transparent; border-radius: var(--radius-btn);
+    border: 1px solid transparent; border-radius: 10px;
     font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -311,7 +311,7 @@ body {
 
   .site-card {
     position: relative;
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   /* the shadow fades in on its own layer, so only opacity animates */
@@ -326,6 +326,7 @@ body {
 
   /* Aisle line: 2px rule with a square end-cap. Drawn on hover / when active. */
   .aisle-rule { position: absolute; inset-inline: 0; bottom: 0; height: 6px; pointer-events: none; }
+  .site-card .aisle-rule { inset-inline: 20px; }
   .aisle-rule::before {
     content: ""; position: absolute; inset-inline: 0 3px; top: 2px; height: 2px; background: var(--accent);
     transform: scaleX(0); transform-origin: left;
@@ -337,6 +338,71 @@ body {
   }
   :is(.aisle-host:hover, .aisle-host:focus-visible, .aisle-host[data-active="true"]) .aisle-rule::before { transform: scaleX(1); }
   :is(.aisle-host:hover, .aisle-host:focus-visible, .aisle-host[data-active="true"]) .aisle-rule::after { opacity: 1; transition-delay: 0.15s; }
+
+  /* Category button: a small pill. On hover red spreads out from the icon. */
+  .cat-btn {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 5px 14px 5px 5px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+    font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink);
+    transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cat-btn::before {
+    content: ""; position: absolute; inset: -1px; z-index: -1; @apply bg-brand-600;
+    clip-path: circle(0 at 24px 50%);
+    transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cat-btn:is(:hover, :focus-visible) { color: var(--on-accent); transform: translateY(-2px); }
+  .cat-btn:is(:hover, :focus-visible)::before { clip-path: circle(130% at 24px 50%); }
+  .cat-btn-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 999px; }
+  .cat-btn-label { white-space: nowrap; }
+  .cat-btn-count { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; transition: color 0.35s; }
+  .cat-btn:is(:hover, :focus-visible) .cat-btn-count { color: inherit; }
+
+  /* Water glass caption. The tint comes from the photo behind it (dimmed enough for AA text), not from a fill. */
+  .glass {
+    position: absolute; inset-inline: 10px; bottom: 10px; overflow: hidden;
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-radius: 4px; color: #fff;
+    -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(0.42);
+    backdrop-filter: blur(14px) saturate(190%) brightness(0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.22), inset -1px 0 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.18), inset 0 10px 18px -12px rgba(255, 255, 255, 0.45);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* one wave of light crosses the glass as it appears */
+  .glass::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+    transform: translateX(-110%);
+  }
+  .glass-photo { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (hover: hover) {
+    .glass { opacity: 0; transform: translateY(14px); }
+    .glass-host:is(:hover, :focus-visible) .glass { opacity: 1; transform: none; }
+    .glass-host:is(:hover, :focus-visible) .glass::before { transform: translateX(110%); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s; }
+    .glass-host:is(:hover, :focus-visible) .glass-photo { transform: scale(1.05); }
+  }
+  .glass-host:focus-visible { outline-offset: -3px; }
+
+  /* Contact form: underline field with a label that floats up */
+  .line-field { position: relative; display: block; }
+  .line-field :is(input, textarea) {
+    display: block; width: 100%; padding: 28px 0 12px; resize: none;
+    border: 0; border-bottom: 1px solid var(--ink-muted); border-radius: 0; background: transparent;
+    font-size: 18px; line-height: 1.5; color: var(--ink); outline: none !important;
+  }
+  .line-field label {
+    position: absolute; left: 0; top: 28px; font-size: 18px; line-height: 1.5; color: var(--ink-muted);
+    pointer-events: none; transform-origin: left top; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s;
+  }
+  .line-field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label { transform: translateY(-24px) scale(0.78); }
+  .line-field :is(input, textarea):focus + label { color: var(--accent-text); }
+  .line-field::after {
+    content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .line-field:is(:focus-within, [data-bad="true"])::after { transform: scaleX(1); }
 
   .level-tag {
     display: inline-grid; place-items: center; height: 22px; padding: 0 6px; flex-shrink: 0;
@@ -421,6 +487,8 @@ html.lenis { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .route-flow, .you-are-here-ring, .page-enter { animation: none; }
+  .cat-btn, .cat-btn::before, .glass, .glass-host .glass::before, .glass-photo, .line-field label, .line-field::after { transition: none !important; }
+  .cat-btn:hover, .glass-host:hover .glass-photo { transform: none !important; }
   .cta, .site-card, .site-card::after, .site-zoom, .aisle-rule::before, .aisle-rule::after, .site-header * { transition: none; }
   .site-card:is(a):hover, .site-card:hover .site-zoom { transform: none; }
 }

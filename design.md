@@ -118,7 +118,7 @@ In multi-line `TextReveal` headings, the last line is brand red by default. Dash
 | Category icon | `CatIcon` | [icons.tsx](src/components/icons.tsx) |
 | Floor plan | `FloorMap` (`directory`, `rent`, `admin`) | [FloorMap.tsx](src/components/floor/FloorMap.tsx) |
 
-Redesigned pages (home, visit, about, contact, header, footer) use [site/kit.tsx](src/components/site/kit.tsx): `PageHero`, `SectionHead`, `Enter`, `EnterGroup`, `EnterItem`, `LevelTag`, `CountStat`, `MapEmbed`, `Placeholder`, `useFocusTrap`. Their classes are `.cta`, `.site-card`, `.site-zoom`, `.level-tag`, and `.aisle-host` with `.aisle-rule`. Their signature is the **aisle line**: a 2px red line with a square end-cap. They do not use `.btn`, dark sections, corner brackets or `Tilt`.
+Redesigned pages (home, visit, about, contact, header, footer) use [site/kit.tsx](src/components/site/kit.tsx): `PageHero`, `SectionHead`, `Enter`, `EnterGroup`, `EnterItem`, `LevelTag`, `CountStat`, `MapEmbed`, `Placeholder`, `useFocusTrap`. Their classes are `.cta`, `.cat-btn`, `.glass` (inside `.glass-host`), `.line-field`, `.site-card`, `.site-zoom`, `.level-tag`, and `.aisle-host` with `.aisle-rule`. Their signature is the **aisle line**: a 2px red line with a square end-cap. They do not use `.btn`, dark sections, corner brackets or `Tilt`.
 
 Shared classes: `.btn` with `.btn-primary`, `.btn-secondary`, `.btn-ghost-light` or `.btn-sm`; `.card` and `.card-hover`; `.dash-card`; `.field` and `.label`; `.chip` (selected with `data-on="true"`); `.pill-*`; `.icon-chip`; `.skeleton`.
 
@@ -138,6 +138,7 @@ Primitives live in [src/components/motion.tsx](src/components/motion.tsx).
 | `Magnetic`, `Tilt` | Element reacts to the cursor |
 | `AisleLine` | Red line draws in |
 | `Photo`, `RevealPhoto` | `next/image` photo; with a red wipe and slow drift |
+| `RevealBlock`, `RevealGroup`, `RevealItem` | Blur and rise entrance, used by the redesigned pages |
 | `SectionHeading` | Eyebrow, reveal heading, subtext and action |
 
 - **Easing:** `EASE` `[0.22, 1, 0.36, 1]`, or `EASE_PREMIUM` `[0.16, 1, 0.3, 1]` for site entrances.

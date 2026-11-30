@@ -5,8 +5,8 @@ import { CAT, CATEGORIES, FLOORS, MALL } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { unsplash } from "@/lib/utils";
 import { CatIcon } from "../icons";
-import { Photo, RevealPhoto } from "../motion";
-import { CountStat, Enter, EnterGroup, EnterItem, LevelTag, PageHero, Placeholder, SectionHead } from "./kit";
+import { Photo, RevealBlock, RevealGroup, RevealItem, RevealPhoto } from "../motion";
+import { CountStat, LevelTag, PageHero, Placeholder, SectionHead } from "./kit";
 
 export function AboutPage() {
   const shops = db.shops.use();
@@ -44,22 +44,22 @@ export function AboutPage() {
 
       <section className="section-y bg-bg-soft">
         <div className="container-site">
-          <SectionHead eyebrow="At a glance" title="The mall in numbers" />
-          <Enter className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHead eyebrow="At a glance" title="The mall in numbers" sub="Counted live from the shop directory and the online marketplace." />
+          <RevealBlock className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <CountStat value={shops.length} label="shops" />
             <CountStat value={FLOORS.length} label="floors" />
             <CountStat value={CATEGORIES.length} label="categories" />
             <CountStat value={products.filter((p) => p.published).length} label="products online" />
-          </Enter>
+          </RevealBlock>
         </div>
       </section>
 
       <section className="section-y">
         <div className="container-site">
-          <SectionHead eyebrow="What's inside" title="A theme for every level" />
-          <EnterGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <SectionHead eyebrow="What's inside" title="A theme for every level" sub="Similar shops sit together, so you can compare them without changing floors." />
+          <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {FLOORS.map((f) => (
-              <EnterItem key={f.id}>
+              <RevealItem key={f.id}>
                 <Link href={`/directory?floor=${f.id}`} className="site-card aisle-host flex h-full flex-col p-5">
                   <span>
                     <LevelTag floor={f.id} />
@@ -74,14 +74,14 @@ export function AboutPage() {
                   </span>
                   <span className="aisle-rule !-bottom-[3px]" />
                 </Link>
-              </EnterItem>
+              </RevealItem>
             ))}
-          </EnterGroup>
+          </RevealGroup>
         </div>
       </section>
 
       <section className="border-t border-line bg-bg-tint py-12 md:py-14">
-        <Enter className="container-site flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <RevealBlock className="container-site flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <h2 className="text-display text-[clamp(1.7rem,3vw,2.5rem)]">Come and see it</h2>
           <div className="flex flex-wrap gap-3">
             <Link href="/visit" className="cta cta-primary">
@@ -91,7 +91,7 @@ export function AboutPage() {
               Contact us
             </Link>
           </div>
-        </Enter>
+        </RevealBlock>
       </section>
     </>
   );

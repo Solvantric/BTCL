@@ -1,13 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
 import { CATEGORIES, FLOORS } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { Magnetic } from "../motion";
-import { CountStat, HeroTitle } from "../site/kit";
-import { HeroSlides } from "./HeroSlides";
+import { CountStat } from "../site/kit";
+import { HeroPhotos, HeroText, useHeroSlider } from "./HeroSlider";
 
 const EXAMPLES = ["chosma", "shari", "juta"];
 
@@ -15,15 +15,16 @@ export function Hero() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const shops = db.shops.use();
+  const ref = useRef<HTMLElement>(null);
+  const slider = useHeroSlider(ref);
   const search = (v: string) => router.push(`/marketplace${v ? `?q=${encodeURIComponent(v)}` : ""}`);
 
   return (
-    <section className="border-b border-line bg-bg pt-[76px] md:pt-[112px]">
+    <section ref={ref} className="border-b border-line bg-bg pt-[76px] md:pt-[112px]">
       <div className="container-site grid items-center gap-10 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-accent-text">Panthapath, Dhaka</p>
-          <HeroTitle text={"The whole mall,\none search away"} className="mt-3 font-display text-[clamp(2.5rem,5.1vw,4.75rem)] font-semibold uppercase leading-[1.04] text-ink" />
-          <p className="mt-5 max-w-lg text-[17px] text-ink-body">Find any shop on the floor map, or order online and collect at the counter.</p>
+          <HeroText text={slider.text} />
 
           <form
             role="search"
@@ -31,15 +32,15 @@ export function Hero() {
               e.preventDefault();
               search(q.trim());
             }}
-            className="mt-8 max-w-xl"
+            className="mt-6 max-w-xl"
           >
             <label htmlFor="hero-search" className="sr-only">
               Search products and shops
             </label>
-            <div className="flex items-center rounded-[4px] border border-line bg-surface p-1.5 transition-colors focus-within:border-accent">
+            <div className="flex items-center rounded-[14px] border border-line bg-surface p-1.5 transition-colors focus-within:border-accent">
               <MagnifyingGlass size={20} className="ms-3 shrink-0 text-ink-muted" aria-hidden />
               <input id="hero-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products or brands" className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[16px] text-ink !outline-none placeholder:text-ink-muted" />
-              <button className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] bg-bg-soft text-ink transition-colors hover:text-accent-text" aria-label="Search">
+              <button className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-bg-soft text-ink transition-colors hover:text-accent-text" aria-label="Search">
                 <ArrowRight size={18} weight="bold" />
               </button>
             </div>
@@ -65,7 +66,7 @@ export function Hero() {
           </div>
         </div>
 
-        <HeroSlides />
+        <HeroPhotos at={slider.at} auto={slider.auto} onLoad={slider.onLoad} />
       </div>
 
       <div className="border-t border-line">
